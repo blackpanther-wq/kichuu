@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You 🤍</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:#d9f39d;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  overflow:hidden;
+}
+
+.container{
+  width:90%;
+  max-width:386px;
+  background:#f9ff82;
+  border-radius:30px;
+  padding:22px;
+  text-align:center;
+  box-shadow:0 12px 30px rgba(0,0,0,0.1);
+  position:relative;
+}
+
+.screen{display:none;}
+.screen.active{display:block;animation:fade .6s ease;}
+
+@keyframes fade{
+  from{opacity:0;transform:translateY(12px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+h3{color:#444;font-weight:500;}
+
+button{
+  background:#8b7dff;
+  color:white;
+  border:none;
+  border-radius:14px;
+  padding:12px 20px;
+  font-size:14px;
+  margin:10px 5px;
+  cursor:pointer;
+}
+
+button.secondary{
+  background:#e0ddff;
+  color:#444;
+}
+
+/* SONG CARDS */
+.song{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  background:#f2f0ff;
+  padding:12px;
+  border-radius:16px;
+  margin:12px 0;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.song:hover{transform:scale(1.03);}
+
+.song img{
+  width:54px;
+  height:54px;
+  border-radius:12px;
+  object-fit:cover;
+}
+
+.song span{
+  font-size:14px;
+  color:#444;
+  text-align:left;
+}
+
+/* WARNINGS */
+.warning{
+  color:#c0392b;
+  font-weight:600;
+  margin-top:10px;
+}
+
+/* SLIDER */
+.slider{width:100%;}
+
+/* CHOCOLATE */
+.choco-pop{
+  font-size:32px;
+  animation:float 1.5s infinite alternate;
+}
+
+@keyframes float{
+  from{transform:translateY(0);}
+  to{transform:translateY(-10px);}
+}
+
+/* LETTER */
+.big-letter{
+  width:100%;
+  min-height:300px;
+  margin:20px auto;
+  background:
+  url("https://www.transparenttextures.com/patterns/paper-fibers.png"),
+  #fffaf0;
+  border-radius:18px;
+  position:relative;
+  cursor:pointer;
+  padding:28px 22px 22px;
+  box-shadow:0 10px 20px rgba(0,0,0,0.1);
+  overflow:hidden;
+  box-sizing:border-box;
+}
+
+
+.big-letter::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:95px;
+  background:
+    url("https://www.transparenttextures.com/patterns/paper-fibers.png"),
+    #f0eaff;
+  border-bottom:1px solid #ddd;
+  transform-origin:top;
+  transition:transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index:2;
+}
+
+
+
+.big-letter.open::before{
+  transform:rotateX(90deg);
+}
+
+.letter-text{
+  display:none;
+  font-family:'Patrick Hand', cursive;
+  font-size:17px;
+  color:#3e3e3e;
+  line-height:1.9;
+  margin-top:90px;
+  position:relative;
+  z-index:1;
+}
+
+
+
+
+/* KITTENS */
+.kitten{
+  position:absolute;
+  width:46px;
+  opacity:0.9;
+  pointer-events:none;
+  animation:none;
+}
+#loading div{
+  font-size:26px;
+  animation:pulse 1.2s infinite ease-in-out;
+}
+
+@keyframes pulse{
+  0%{opacity:.4;}
+  50%{opacity:1;}
+  100%{opacity:.4;}
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<!-- READY -->
+<div class="screen active" id="ready">
+  <h3>Are you ready? ✨</h3>
+  <button onclick="go('songs')">Yes ✨</button>
+</div>
+
+<!-- SONGS -->
+<div class="screen" id="songs">
+  <h3>Pick a song 🎵</h3>
+
+  <div class="song" onclick="playSong(0)">
+    <img src="images/perfect.jpg">
+    <span>PERFECT – Ed Sheeran</span>
+  </div>
+
+  <div class="song" onclick="playSong(1)">
+    <img src="images/those_eyes.png">
+    <span>THOSE EYES</span>
+  </div>
+
+  <div class="song" onclick="playSong(2)">
+    <img src="images/snowman.jpg">
+    <span>SNOWMAN – Sia</span>
+  </div>
+</div>
+
+<!-- WATER -->
+<div class="screen" id="water">
+  <h3>Did you drink water<br>Mrs Krishenendu?</h3>
+  <img src="images/water.webp" width="300"><br>
+  <button onclick="go('medicine')">Yes</button>
+  <button class="secondary" onclick="waterNo()">No</button>
+  <div id="waterWarn" class="warning"></div>
+</div>
+
+<!-- MEDICINE -->
+<div class="screen" id="medicine">
+  <h3>Did you take your medicine? 💊</h3>
+  <img src="images/medicine.jpg" width="300"><br>
+  <button onclick="go('cramp')">Yes</button>
+  <button class="secondary" onclick="medNo()">No</button>
+  <div id="medWarn" class="warning"></div>
+</div>
+
+<!-- CRAMP -->
+<div class="screen" id="cramp">
+  <h3>How bad is your cramp?</h3>
+  <input type="range" min="0" max="100" value="30" class="slider"
+    oninput="perc.innerText=this.value+'%'">
+  <p id="perc">30%</p>
+  <img src="images/cramps.jpg" width="300"><br>
+  <button onclick="go('choco')">Next</button>
+</div>
+
+<!-- CHOCOLATE -->
+<div class="screen" id="choco">
+  <img src="images/chocolate.jpg" width="300"><br>
+  <p>Here are some chocolates for you<br>
+  <strong>kichuuuuuu 😙😁</strong></p>
+  <button onclick="go('letter')">Next</button>
+</div>
+
+<!-- LETTER -->
+<div class="screen" id="letter">
+  <h3>Tap the letter 💌</h3>
+  <div class="big-letter" onclick="openLetter()">
+    <div class="letter-text" id="letterText">
+      hey kichuuuuuu.....💕<br><br>
+      i know you’re not feeling well,<br>
+      but you’re still giving your best<br><br>
+      rest properly, drink water,<br>
+      take your medicine,<br>
+      Recover fast so that you start irritating me again.. 🤧😁<br>
+      and remember...<br><br>
+      your property will always be with youu...😁😌
+      <button style="margin-top:18px;" onclick="go('wait')">
+  Next
+</button>
+    </div>
+  </div>
+</div>
+<!-- WAIT PAGE -->
+<div class="screen" id="wait">
+  <h3>Wait.</h3>
+  <p style="margin-top:10px;">FOR MY KICHUUUUUU 👉🏻👉🏻❤️‍🩹</p>
+  <button onclick="go('letter2')">Okay</button>
+</div>
+<!-- FINAL LETTER -->
+<div class="screen" id="letter2">
+  <h3>For you 💌</h3>
+
+  <div class="big-letter" onclick="openLetter2()">
+    <div class="letter-text" id="letterText2">
+      KRISHENENDU<br><br>
+
+      I KNOW YOU ARE SICK BUT IF YOU FEEL ALONE <br>
+      READ THIS AGAIN...<br><br>
+
+      YOU ARE NOT ALONE AND I WON'T ALLOW YOU TO BE ALONE EVER<br>
+      I WILL BE ALWAYS THERE <br>
+      ALWAYS WITH YOUUU<br><br>
+
+      WHENEVER YOU NEED ME <br>
+      I WILL BE THERE<br><br>
+
+      TAKE REST<br>
+      EAT WELL<br>
+      ONE MORE THING <br><br>
+
+      I WILL BE ALWAYS YOUR PROPERTY <br>
+      MRS KRISHENENDU
+    </div>
+  </div>
+</div>
+
+<!-- AUDIO -->
+<audio id="player" loop></audio>
+
+<script>
+const screens=document.querySelectorAll('.screen');
+const songs=[
+  "audio/perfect.mp3",
+  "audio/mohajalakam.mp3",
+  "audio/snowman.mp3"
+];
+
+const positions = [
+  {top:'5%', left:'5%'},
+  {top:'8%', right:'6%'},
+  {bottom:'6%', left:'8%'},
+  {bottom:'10%', right:'10%'},
+  {top:'50%', right:'-10px'}
+];
+
+positions.forEach(pos=>{
+  const k=document.createElement("img");
+  k.src=kittenImgs[Math.floor(Math.random()*kittenImgs.length)];
+  k.className="kitten";
+  Object.assign(k.style,pos);
+  document.querySelector('.container').appendChild(k);
+});
+
+
+
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>{
+    s.classList.remove('active');
+  });
+  document.getElementById(id).classList.add('active');
+}
+
+
+function playSong(i){
+  const p=document.getElementById('player');
+  p.src=songs[i];
+  p.play();
+  go('water');
+}
+
+function waterNo(){
+  waterWarn.innerText="DRINK WATER LADY!! THIS IS AN ORDER!!";
+}
+
+function medNo(){
+  medWarn.innerText="Medicine. Now. No excuses.";
+}
+
+function openLetter(){
+  const l=document.querySelector('.big-letter');
+  l.classList.add('open');
+
+  setTimeout(()=>{
+    document.getElementById('letterText').style.display='block';
+  }, 600);
+}
+function openLetter2(){
+  const l = document.querySelector('#letter2 .big-letter');
+  l.classList.add('open');
+
+  setTimeout(()=>{
+    document.getElementById('letterText2').style.display='block';
+  }, 700);
+}
+
+</script>
+
+</body>
+</html>
